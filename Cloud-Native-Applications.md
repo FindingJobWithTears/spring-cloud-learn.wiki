@@ -5,16 +5,16 @@ Spring Cloud 的大部分特性都基于 Spring Boot，除此之外的大部分�
 - Spring Cloud Context为Spring Cloud应用程序的ApplicationContext提供了基础服务和特殊服务（bootstrap context，加密，刷新作用域和环境端点）。
 - Spring Cloud Commons是一组常用的抽象类；并已在不同的Spring Cloud框架中实现（例如：Spring Cloud Netflix 和 Spring Cloud Consul）。
 
-如果使用Sun的JDK遇到Illegal key size异常，则需要安装Java 加密扩展（Java Cryptography Extension ）无限强度管理策略文件；
+如果使用Sun的JDK遇到`Illegal key size`异常，则需要安装Java 加密扩展（Java Cryptography Extension ）无限强度管理策略文件；
 
 详细请查阅链接：
 
-- Java 6 JCE
-- Java 7 JCE
-- Java 8 JCE
+- [Java 6 JCE](http://www.oracle.com/technetwork/java/javase/downloads/jce-6-download-429243.html)
+- [Java 7 JCE](http://www.oracle.com/technetwork/java/javase/downloads/jce-7-download-432124.html)
+- [Java 8 JCE](http://www.oracle.com/technetwork/java/javase/downloads/jce8-download-2133166.html)
 
-提取文件到JDK/jre/lib/security文件夹（无论你使用的那个版本的JRE/JDK x64/x86）
+提取文件到`JDK/jre/lib/security`文件夹（无论你使用的那个版本的JRE/JDK x64/x86）
 
-Spring Cloud是基于非限制性的Apache 2.0 license发布的。如果你发现文档有问题或做出贡献，请到github上参与。
+> Spring Cloud是基于非限制性的Apache 2.0 license发布的。如果你发现文档有问题或做出贡献，请到[github](https://github.com/spring-cloud/spring-cloud-commons/tree/master/docs/src/main/asciidoc)上参与。
 
-1.Spring Cloud Context
+### 1.Spring Cloud Context
