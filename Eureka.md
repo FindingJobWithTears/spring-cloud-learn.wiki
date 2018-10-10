@@ -1,6 +1,6 @@
-# Eureka
-
-## Service Discovery: Eureka Clients
+# Eureka 
+    [Spring Cloud version Finchley.SR1](http://cloud.spring.io/spring-cloud-static/Finchley.SR1/)
+# Service Discovery: Eureka Clients
 
 ​	服务发现是基于微服务的架构的关键原则之一。 试图手工配置每个客户端可能很难做到，而且可能很脆弱。 Eureka是 Netflix 服务发现服务器和客户端。 服务器可以配置和部署到高可用性，每个服务器都可以将注册服务复制到其他服务器上。
 
