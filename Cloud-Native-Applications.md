@@ -18,3 +18,9 @@ Spring Cloud 的大部分特性都基于 Spring Boot，除此之外的大部分�
 > Spring Cloud是基于非限制性的Apache 2.0 license发布的。如果你发现文档有问题或做出贡献，请到[github](https://github.com/spring-cloud/spring-cloud-commons/tree/master/docs/src/main/asciidoc)上参与。
 
 ### 1.Spring Cloud Context
+
+> 应用程序上下文服务
+
+Spring Boot对于如何使用Spring构建应用程序有着一些约束， 例如：常用配置文件的位置，以及用于通用管理和监视任务的端点。 Spring Cloud基于以上约束，并且新增了一些系统可能需要的组件。
+
+#### 1.1启动应用上下文
