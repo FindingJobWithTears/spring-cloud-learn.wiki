@@ -155,3 +155,144 @@ eureka.instance.metadataMap.zone = zone1
 eureka.client.preferSameZoneEureka = true
 ```
 
+------
+
+
+
+# Service Discovery: Eureka Server
+
+本节描述如何建立一个 Eureka 服务器
+
+## 引入Eureka Server
+
+```pom
+<dependency>
+    <groupId>org.springframework.cloud</groupId>
+    <artifactId>spring-cloud-starter-netflix-eureka-server</artifactId>
+</dependency>
+```
+
+
+
+## 如何运行 Eureka 服务器
+
+下面的例子展示了 Eureka 的最小服务器:
+
+```java
+@SpringBootApplication
+@EnableEurekaServer
+public class Application {
+
+    public static void main(String[] args) {
+        new SpringApplicationBuilder(Application.class).web(true).run(args);
+    }
+
+}
+```
+
+服务器有一个主页，有一个`/eureka/*`用于查看 Eureka 功能的用户界面和 HTTP API 端点。
+
+> 使用gradle 可能会有依赖的问题
+
+
+
+## High Availability, Zones and Regions
+
+​	Eureka 服务器没有后端存储，但注册表中的服务实例都必须发送心跳来保持他们的注册最新(所以这可以在内存中进行)。 客户端还有一个 Eureka 注册的内存缓存(这样他们就不必每次向服务请求访问注册表)。
+
+​	默认情况下，Eureka 的每个服务器都是 Eureka 的客户端，并且需要(至少一个)服务 URL 来定位一个 对等实体。 如果你不提供它，服务也可以运行和工作，但它填充的日志会有许多噪音，而且不能够在对等实体中注册。
+
+​	 Zones and Regions 参看Ribbon文档
+
+
+
+## 独立模式
+
+​	客户端和服务器的两份缓存和心跳检测的组合使一个独立模式下的 Eureka 服务器对失败相当有弹性.只要存在某种监视器或弹性运行时(如 Cloud Foundry)保持它的活力。 在独立模式下，您可能更倾向于关闭客户端行为，这样它就不会一直尝试抓取服务器注册表来更新缓存。
+
+​	下面的配置是如果关闭客户端的功能.
+
+**application.yml**
+
+```yml
+server:
+  port: 8761
+
+eureka:
+  instance:
+    hostname: localhost
+  client:
+    registerWithEureka: false
+    fetchRegistry: false
+    serviceUrl:
+      defaultZone: http://${eureka.instance.hostname}:${server.port}/eureka/
+```
+
+注意，在独立模式中,serviceUrl 指向与本地实例相同的主机。
+
+
+
+## 同伴意识
+
+​	通过运行多个实例并要求他们相互注册，Eureka 可以变得更有弹性，更可用。
+
+​	配置两台同行感知 Eureka 服务器:
+
+**application.yml**
+
+```pom
+# 1
+spring:
+  profiles: peer1
+eureka:
+  instance:
+    hostname: peer1
+  client:
+    serviceUrl:
+      defaultZone: http://peer2/eureka/
+```
+
+**application.yml** (另一个)
+
+```yml
+# 2
+spring:
+  profiles: peer2
+eureka:
+  instance:
+    hostname: peer2
+  client:
+    serviceUrl:
+      defaultZone: http://peer1/eureka/
+```
+
+​	在前面的例子中，我们有一个 YAML 文件，它可以在两个主机上运行相同的服务器(`peer1`和 `peer2`) ，在不同的 Spring 配置文件中运行它。 您可以使用这个配置来测试单个主机上的对等意识(在生产中这样做没有多大价值) ,通过操作 `/etc/hosts`来解析主机名。事实上，`eureka.instance.hostname` 如果运行在一台知道自己主机名的机器上(默认情况下，它是通过 `java.net.InetAddress`查找的) ，则不需要主机名。
+
+​	您可以向一个系统添加多个节点，并且，只要它们都至少有一边是相互连接的，它们就会在自己之间同步注册。 如果`peer`在物理上分离(在数据中心或多个数据中心之间) ，那么系统原则上可以在"脑裂"类型的故障中存活。
+
+## 何时更改 IP 地址
+
+​	在某些情况下，Eureka 最好是发送服务的 IP 地址而不是主机名。 设置 `eureka.instance.preferIpAddress `为 `true` 当应用程序注册 eureka 时，它使用 IP 地址而不是主机名。
+
+> 如果主机名不能用 Java 来确定，那么 IP 地址就会被发送到 Eureka。 只有通过设置 `eureka.instance.hostname` 属性来设置主机名。 您可以在运行时使用环境变量(例如 `eureka.instance.hostname=${ HOST_name }`在运行时设置您的主机名。
+
+
+
+## 保护 Eureka 服务器
+
+引入springsecurity,springsecurity要求每次向应用程序发送一个有效的 CSRF 令牌。 Eureka的客户通常不会拥有一个有效的跨站点请求伪造(CSRF)令牌，您需要禁用 / Eureka / * * 终结点的这个要求。
+
+配置
+
+```java
+@EnableWebSecurity
+class WebSecurityConfig extends WebSecurityConfigurerAdapter {
+
+    @Override
+    protected void configure(HttpSecurity http) throws Exception {
+        http.csrf().ignoringAntMatchers("/eureka/**");
+        super.configure(http);
+    }
+}
+```
+
